@@ -94,9 +94,8 @@ def render_player_view(state: dict) -> None:
 
 
 def render_coordinator_view(state: dict) -> None:
-    st.subheader("Coordinator")
-
     if not st.session_state.get("coord_auth"):
+        st.subheader("Coordinator")
         with st.form("coord_login_form"):
             pin = st.text_input("Coordinator PIN", type="password")
             if st.form_submit_button("Login"):
@@ -106,6 +105,13 @@ def render_coordinator_view(state: dict) -> None:
                 else:
                     st.error("Wrong PIN.")
         return
+
+    top_col1, top_col2 = st.columns([3, 1])
+    with top_col1:
+        st.subheader("Coordinator")
+    with top_col2:
+        if st.button("🔄 Refresh", key="coord_refresh_top", use_container_width=True):
+            st.rerun()
 
     st.info(state.get("current_message", ""))
 
@@ -131,7 +137,10 @@ def render_coordinator_view(state: dict) -> None:
         else:
             st.warning("Player not found.")
 
-    if st.button("Log out"):
+    col1, col2 = st.columns(2)
+    if col1.button("Refresh", key="coord_refresh_bottom"):
+        st.rerun()
+    if col2.button("Log out"):
         st.session_state["coord_auth"] = False
         st.rerun()
 
