@@ -2,6 +2,7 @@ import streamlit as st
 import db
 import game1
 import game2
+import game3
 
 st.set_page_config(page_title="Mini Olympics Elimination Games", layout="centered")
 
@@ -9,7 +10,7 @@ GAME_LABELS = {
     0: "0 - Lobby / Registration",
     1: "1 - Team Fusion",
     2: "2 - Red Light, Green Light",
-    3: "3 - Rock Paper Scissors (next stage)",
+    3: "3 - Rock Paper Scissors",
     4: "4 - Musical Chairs (next stage)",
 }
 
@@ -34,6 +35,8 @@ def render_player_view(state: dict) -> None:
             game1.render_player_game1(player, state)
         elif current_game == 2:
             game2.render_player_game2(player, state)
+        elif current_game == 3:
+            game3.render_player_game3(player, state)
 
         with st.expander("Rules"):
             st.write(state.get("current_rules", ""))
@@ -103,8 +106,12 @@ def render_coordinator_view(state: dict) -> None:
 
     st.info(state.get("current_message", ""))
 
-    if int(state.get("current_game", 0)) == 2:
+    current_game = int(state.get("current_game", 0))
+    if current_game == 2:
         game2.render_coordinator_game2(state)
+        st.divider()
+    elif current_game == 3:
+        game3.render_coordinator_game3(state)
         st.divider()
 
     lookup_num = st.number_input("Lookup Player #", min_value=1, max_value=999, step=1)
@@ -156,6 +163,9 @@ def render_gm_view(state: dict) -> None:
         st.divider()
     elif current_game == 2:
         game2.render_gm_game2(state)
+        st.divider()
+    elif current_game == 3:
+        game3.render_gm_game3(state)
         st.divider()
 
     reg_open = state.get("registration_open", True)
