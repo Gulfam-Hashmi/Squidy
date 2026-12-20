@@ -75,17 +75,18 @@ def register_player(name: str, phone: str) -> tuple[dict | None, str | None]:
 
     if get_player_by_phone(clean_phone):
         return None, "This phone number is already registered."
-
-    existing_nums_res = sb.table("players").select("number").execute()
-    used_numbers = {row["number"] for row in (existing_nums_res.data or [])}
-
-    # 2-digit numbers (10-99); expands to 3-digit (100-999) if >90 players
-    pool_range = range(10, 100) if len(used_numbers) < 90 else range(100, 1000)
-    available = [n for n in pool_range if n not in used_numbers]
-    if not available:
-        return None, "No player numbers available."
-
-    player_number = random.choice(available)
+    
+    existing_nums_res = (
+        sb.table("players")
+        .select("number")
+        .order("number", desc=True)
+        .limit(1)
+        .execute()
+    )
+    if existing_nums_res.data:
+        player_number = existing_nums_res.data[0]["number"] + 1
+    else:
+        player_number = 1
     player_pin = f"{random.randint(1000, 9999)}"
 
     res = (

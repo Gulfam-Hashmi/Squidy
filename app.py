@@ -34,7 +34,7 @@ def render_player_view(state: dict) -> None:
 
     with tab_login:
         with st.form("player_login_form"):
-            num = st.number_input("Player #", min_value=10, max_value=999, step=1)
+            num = st.number_input("Player #", min_value=1, max_value=999, step=1)
             pin = st.text_input("4-digit PIN", type="password", max_chars=4)
             submitted = st.form_submit_button("Login")
             if submitted:
@@ -89,7 +89,7 @@ def render_coordinator_view(state: dict) -> None:
 
     st.info(state.get("current_message", ""))
 
-    lookup_num = st.number_input("Lookup Player #", min_value=10, max_value=999, step=1)
+    lookup_num = st.number_input("Lookup Player #", min_value=1, max_value=999, step=1)
     if st.button("Lookup"):
         p = db.get_player_by_number(int(lookup_num))
         if p:
