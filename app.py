@@ -1,13 +1,14 @@
 import streamlit as st
 import db
 import game1
+import game2
 
 st.set_page_config(page_title="Mini Olympics Elimination Games", layout="centered")
 
 GAME_LABELS = {
     0: "0 - Lobby / Registration",
     1: "1 - Team Fusion",
-    2: "2 - Red Light, Green Light (next stage)",
+    2: "2 - Red Light, Green Light",
     3: "3 - Rock Paper Scissors (next stage)",
     4: "4 - Musical Chairs (next stage)",
 }
@@ -28,8 +29,11 @@ def render_player_view(state: dict) -> None:
         else:
             st.info(state.get("current_message", ""))
 
-        if state.get("current_game") == 1:
+        current_game = int(state.get("current_game", 0))
+        if current_game == 1:
             game1.render_player_game1(player, state)
+        elif current_game == 2:
+            game2.render_player_game2(player, state)
 
         with st.expander("Rules"):
             st.write(state.get("current_rules", ""))
@@ -99,6 +103,10 @@ def render_coordinator_view(state: dict) -> None:
 
     st.info(state.get("current_message", ""))
 
+    if int(state.get("current_game", 0)) == 2:
+        game2.render_coordinator_game2(state)
+        st.divider()
+
     lookup_num = st.number_input("Lookup Player #", min_value=1, max_value=999, step=1)
     if st.button("Lookup"):
         p = db.get_player_by_number(int(lookup_num))
@@ -129,7 +137,6 @@ def render_gm_view(state: dict) -> None:
                     st.error("Wrong PIN.")
         return
 
-    # --- GM Game Selector (any game, any order) ---
     current_game = int(state.get("current_game", 0))
     selected_game = st.selectbox(
         "Active Game (GM chooses order)",
@@ -146,6 +153,9 @@ def render_gm_view(state: dict) -> None:
 
     if current_game == 1:
         game1.render_gm_game1(state)
+        st.divider()
+    elif current_game == 2:
+        game2.render_gm_game2(state)
         st.divider()
 
     reg_open = state.get("registration_open", True)
