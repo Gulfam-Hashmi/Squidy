@@ -1,7 +1,16 @@
 import streamlit as st
 import db
+import game1
 
 st.set_page_config(page_title="Mini Olympics Elimination Games", layout="centered")
+
+GAME_LABELS = {
+    0: "0 - Lobby / Registration",
+    1: "1 - Team Fusion",
+    2: "2 - Red Light, Green Light (next stage)",
+    3: "3 - Rock Paper Scissors (next stage)",
+    4: "4 - Musical Chairs (next stage)",
+}
 
 
 def render_player_view(state: dict) -> None:
@@ -18,6 +27,9 @@ def render_player_view(state: dict) -> None:
             st.warning("The GM has paused the event. Stay where you are.")
         else:
             st.info(state.get("current_message", ""))
+
+        if state.get("current_game") == 1:
+            game1.render_player_game1(player, state)
 
         with st.expander("Rules"):
             st.write(state.get("current_rules", ""))
@@ -66,9 +78,7 @@ def render_player_view(state: dict) -> None:
                         else:
                             st.success(
                                 f"Welcome to the games. You are Player **{player['number']}**. "
-                                f"Your PIN is **{player['pin']}**. Keep this phone charged and with you. "
-                                "Write your number on medical tape (chest and back, underline 6 and 9). "
-                                "Your next message arrives when Game 1 is ready."
+                                f"Your PIN is **{player['pin']}**. Keep this phone charged and with you."
                             )
                             st.session_state["player_number"] = player["number"]
 
@@ -118,6 +128,25 @@ def render_gm_view(state: dict) -> None:
                 else:
                     st.error("Wrong PIN.")
         return
+
+    # --- GM Game Selector (any game, any order) ---
+    current_game = int(state.get("current_game", 0))
+    selected_game = st.selectbox(
+        "Active Game (GM chooses order)",
+        options=list(GAME_LABELS.keys()),
+        index=list(GAME_LABELS.keys()).index(current_game) if current_game in GAME_LABELS else 0,
+        format_func=lambda k: GAME_LABELS[k],
+    )
+    if selected_game != current_game:
+        if st.button(f"Switch to {GAME_LABELS[selected_game]}"):
+            db.update_event_state({"current_game": selected_game})
+            st.rerun()
+
+    st.divider()
+
+    if current_game == 1:
+        game1.render_gm_game1(state)
+        st.divider()
 
     reg_open = state.get("registration_open", True)
     st.write(f"Registration: **{'OPEN' if reg_open else 'CLOSED'}** | Join Code: `{state.get('join_code')}`")
