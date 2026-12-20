@@ -3,6 +3,7 @@ import db
 import game1
 import game2
 import game3
+import game4
 
 st.set_page_config(page_title="Mini Olympics Elimination Games", layout="centered")
 
@@ -11,7 +12,7 @@ GAME_LABELS = {
     1: "1 - Team Fusion",
     2: "2 - Red Light, Green Light",
     3: "3 - Rock Paper Scissors",
-    4: "4 - Musical Chairs (next stage)",
+    4: "4 - Musical Chairs",
 }
 
 
@@ -37,6 +38,8 @@ def render_player_view(state: dict) -> None:
             game2.render_player_game2(player, state)
         elif current_game == 3:
             game3.render_player_game3(player, state)
+        elif current_game == 4:
+            game4.render_player_game4(player, state)
 
         with st.expander("Rules"):
             st.write(state.get("current_rules", ""))
@@ -113,6 +116,9 @@ def render_coordinator_view(state: dict) -> None:
     elif current_game == 3:
         game3.render_coordinator_game3(state)
         st.divider()
+    elif current_game == 4:
+        game4.render_coordinator_game4(state)
+        st.divider()
 
     lookup_num = st.number_input("Lookup Player #", min_value=1, max_value=999, step=1)
     if st.button("Lookup"):
@@ -166,6 +172,9 @@ def render_gm_view(state: dict) -> None:
         st.divider()
     elif current_game == 3:
         game3.render_gm_game3(state)
+        st.divider()
+    elif current_game == 4:
+        game4.render_gm_game4(state)
         st.divider()
 
     reg_open = state.get("registration_open", True)
